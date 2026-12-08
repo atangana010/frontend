@@ -3,8 +3,9 @@ import React, { createContext, useContext, useReducer, useCallback } from 'react
 const PaiementContext = createContext(null);
 
 const etatInitial = {
-  etudiant: null,
+  candidat: null,
   transaction: null,
+  verificationToken: null,
   etape: 'verification',
   chargement: false,
   erreur: null,
@@ -20,18 +21,31 @@ function paiementReducer(etat, action) {
       return { ...etat, erreur: action.payload, chargement: false };
     case 'EFFACER_ERREUR':
       return { ...etat, erreur: null };
-    case 'DEFINIR_ETUDIANT':
+    case 'DEFINIR_VERIFICATION_TOKEN':
+      return { ...etat, verificationToken: action.payload };
+    case 'DEFINIR_CANDIDAT':
       return {
         ...etat,
-        etudiant: action.payload.etudiant,
+        candidat: action.payload.candidat,
         etape: action.payload.allerPaiement ? 'paiement' : etat.etape,
         chargement: false,
         erreur: null,
       };
     case 'PAIEMENT_INITIE':
-      return { ...etat, transaction: action.payload, etape: 'suivi', chargement: false, erreur: null };
+      return {
+        ...etat,
+        transaction: action.payload,
+        etape: 'suivi',
+        chargement: false,
+        erreur: null,
+      };
     case 'PAIEMENT_COMPLETE':
-      return { ...etat, transaction: action.payload, etape: 'confirmation', chargement: false };
+      return {
+        ...etat,
+        transaction: { ...etat.transaction, ...action.payload },
+        etape: 'confirmation',
+        chargement: false,
+      };
     case 'STATUT_MIS_A_JOUR':
       if (!etat.transaction) return etat;
       return { ...etat, transaction: { ...etat.transaction, ...action.payload } };
@@ -47,36 +61,60 @@ function paiementReducer(etat, action) {
 export function PaiementProvider({ children }) {
   const [etat, dispatch] = useReducer(paiementReducer, etatInitial);
 
-  const debutChargement  = useCallback(() => dispatch({ type: 'DEBUT_CHARGEMENT' }), []);
-  const finChargement    = useCallback(() => dispatch({ type: 'FIN_CHARGEMENT' }), []);
-  const effacerErreur    = useCallback(() => dispatch({ type: 'EFFACER_ERREUR' }), []);
-  const reinitialiser    = useCallback(() => dispatch({ type: 'REINITIALISER' }), []);
-  const definirErreur    = useCallback((msg) => dispatch({ type: 'DEFINIR_ERREUR', payload: msg }), []);
-  const changerEtape     = useCallback((etape) => dispatch({ type: 'CHANGER_ETAPE', payload: etape }), []);
-  const definirTransaction = useCallback((t) => dispatch({ type: 'PAIEMENT_INITIE', payload: t }), []);
+  const debutChargement = useCallback(() => dispatch({ type: 'DEBUT_CHARGEMENT' }), []);
+  const finChargement = useCallback(() => dispatch({ type: 'FIN_CHARGEMENT' }), []);
+  const effacerErreur = useCallback(() => dispatch({ type: 'EFFACER_ERREUR' }), []);
+  const reinitialiser = useCallback(() => dispatch({ type: 'REINITIALISER' }), []);
+  const definirErreur = useCallback(
+    (message) => dispatch({ type: 'DEFINIR_ERREUR', payload: message }),
+    []
+  );
+  const changerEtape = useCallback(
+    (etape) => dispatch({ type: 'CHANGER_ETAPE', payload: etape }),
+    []
+  );
+  const definirVerificationToken = useCallback(
+    (token) => dispatch({ type: 'DEFINIR_VERIFICATION_TOKEN', payload: token }),
+    []
+  );
+  const definirTransaction = useCallback(
+    (transaction) => dispatch({ type: 'PAIEMENT_INITIE', payload: transaction }),
+    []
+  );
 
-  // allerPaiement=false => on reste sur la page vérification (on affiche juste les infos)
-  // allerPaiement=true  => on passe à l'étape paiement
-  const definirEtudiant = useCallback(
-    (etudiant, _ignored = null, allerPaiement = false) => {
-      dispatch({ type: 'DEFINIR_ETUDIANT', payload: { etudiant, allerPaiement } });
-    }, []
+  // allerPaiement=false => rester sur la vérification (afficher les infos)
+  // allerPaiement=true  => passer à l'étape paiement
+  const definirCandidat = useCallback(
+    (candidat, _ignore = null, allerPaiement = false) => {
+      dispatch({ type: 'DEFINIR_CANDIDAT', payload: { candidat, allerPaiement } });
+    },
+    []
   );
 
   const mettreAJourStatut = useCallback((donnees) => {
     if (donnees.statut === 'complete') {
-      dispatch({ type: 'PAIEMENT_COMPLETE', payload: { ...etat.transaction, ...donnees } });
+      dispatch({ type: 'PAIEMENT_COMPLETE', payload: donnees });
     } else {
       dispatch({ type: 'STATUT_MIS_A_JOUR', payload: donnees });
     }
-  }, [etat.transaction]);
+  }, []);
 
   return (
-    <PaiementContext.Provider value={{
-      ...etat,
-      debutChargement, finChargement, definirErreur, effacerErreur,
-      reinitialiser, changerEtape, definirEtudiant, definirTransaction, mettreAJourStatut,
-    }}>
+    <PaiementContext.Provider
+      value={{
+        ...etat,
+        debutChargement,
+        finChargement,
+        definirErreur,
+        effacerErreur,
+        reinitialiser,
+        changerEtape,
+        definirCandidat,
+        definirVerificationToken,
+        definirTransaction,
+        mettreAJourStatut,
+      }}
+    >
       {children}
     </PaiementContext.Provider>
   );

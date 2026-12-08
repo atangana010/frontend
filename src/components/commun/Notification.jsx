@@ -1,5 +1,5 @@
 // components/commun/Notification.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const configs = {
   succes: {
@@ -41,17 +41,29 @@ const configs = {
 
 export default function Notification({ type = 'info', message, onFermer, duree = 0 }) {
   const [visible, setVisible] = useState(true);
+  const onFermerRef = useRef(onFermer);
   const config = configs[type] || configs.info;
 
+  // Évite de relancer le minuteur à chaque rendu parent (onFermer est souvent
+  // une fonction inline).
   useEffect(() => {
+    onFermerRef.current = onFermer;
+  }, [onFermer]);
+
+  // Réaffiche la notification et relance le minuteur quand le message change.
+  useEffect(() => {
+    setVisible(true);
+
     if (duree > 0) {
       const timer = setTimeout(() => {
         setVisible(false);
-        if (onFermer) onFermer();
+        if (onFermerRef.current) onFermerRef.current();
       }, duree);
       return () => clearTimeout(timer);
     }
-  }, [duree, onFermer]);
+
+    return undefined;
+  }, [duree, message]);
 
   if (!visible || !message) return null;
 

@@ -2,8 +2,18 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('affiche les actions principales', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(screen.getByRole('heading', { name: /portail de paiement/i })).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: /payer maintenant/i })
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: /vérifier mes informations/i })
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: /vérifier mon reçu/i })
+  ).toBeInTheDocument();
 });
+

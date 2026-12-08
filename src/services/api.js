@@ -3,6 +3,23 @@ import axios from 'axios';
 
 const apiUrl = process.env.REACT_APP_API_URL || "https://backend-ritw.onrender.com/api";
 
+/**
+ * URL absolue de la racine du backend (sans le suffixe `/api`).
+ * Sert au « réveil » du serveur (`GET /health`), qui n'est pas sous `/api`.
+ */
+export function urlRacineBackend() {
+  const base = String(apiUrl).replace(/\/+$/, '');
+  let absolue;
+  if (/^https?:\/\//i.test(base)) {
+    absolue = base;
+  } else if (typeof window !== 'undefined') {
+    absolue = `${window.location.origin}${base.startsWith('/') ? '' : '/'}${base}`;
+  } else {
+    absolue = base;
+  }
+  return absolue.replace(/\/api$/i, '');
+}
+
 const api = axios.create({
   baseURL: apiUrl,
   timeout: 35000, // 35s — légèrement supérieur au timeout backend (30s)

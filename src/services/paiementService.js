@@ -1,45 +1,52 @@
-// services/paiementService.js — Appels vers le backend paiement
+// services/paiementService.js — appels vers le backend paiement
 import api from './api';
 
 /**
- * Récupérer les opérateurs Mobile Money disponibles
- * Appelé au chargement de PaiementForm pour afficher les logos/préfixes
+ * Opérateurs Mobile Money + montant configuré côté serveur.
  */
 export async function getOperateurs() {
   const { data } = await api.get('/paiements/operateurs');
+  return {
+    operateurs: data.donnees || [],
+    montant: Number(data.montant) || 100000,
+    devise: data.devise || 'XAF',
+  };
+}
+
+/**
+ * Initier un paiement. Le backend dérive le nom et la filière depuis la base ;
+ * le frontend n'envoie que le numéro de dossier et le téléphone.
+ * `verificationToken` atteste que l'identité a été vérifiée (obligatoire).
+ */
+export async function initierPaiement({ numeroDossier, telephone, verificationToken }) {
+  const { data } = await api.post(
+    '/paiements/initier',
+    { numeroDossier, telephone },
+    {
+      headers: verificationToken
+        ? { 'x-verification-token': verificationToken }
+        : undefined,
+    }
+  );
   return data.donnees;
 }
 
 /**
- * Initier un paiement Mobile Money via le backend
- * Le backend vérifie l'étudiant, crée la transaction et appelle Campay
+ * Vérifier le statut (polling). Le jeton de suivi protège l'accès à la transaction.
  */
-export async function initierPaiement({ matricule, telephone, nomEtudiant, filiere }) {
-  const { data } = await api.post('/paiements/initier', {
-    matricule,
-    telephone,
-    nomEtudiant,
-    filiere,
+export async function verifierStatutPaiement(transactionId, suiviToken) {
+  const { data } = await api.get(`/paiements/statut/${transactionId}`, {
+    headers: suiviToken ? { 'x-suivi-token': suiviToken } : undefined,
   });
   return data.donnees;
-  // Retourne : { transactionId, referenceExterne, referenceCampay,
-  //              codeUSSD, operateur, montant, devise, statut, message }
 }
 
 /**
- * Vérifier le statut d'un paiement (polling toutes les 5s)
- * Le backend interroge Campay et met à jour Supabase
+ * Détails complets d'une transaction (reçu).
  */
-export async function verifierStatutPaiement(transactionId) {
-  const { data } = await api.get(`/paiements/statut/${transactionId}`);
-  return data.donnees;
-  // Retourne : { statut, statutCampay, datePaiement, ... }
-}
-
-/**
- * Récupérer les détails complets d'une transaction (pour le reçu)
- */
-export async function getTransaction(transactionId) {
-  const { data } = await api.get(`/paiements/${transactionId}`);
+export async function getTransaction(transactionId, suiviToken) {
+  const { data } = await api.get(`/paiements/${transactionId}`, {
+    headers: suiviToken ? { 'x-suivi-token': suiviToken } : undefined,
+  });
   return data.donnees;
 }

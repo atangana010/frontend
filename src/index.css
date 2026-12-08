@@ -99,8 +99,42 @@
 ::-webkit-scrollbar-track { background: #f1f5f1; }
 ::-webkit-scrollbar-thumb { background: #86c995; border-radius: 3px; }
 
+/* ── Fiche candidat A4 ── */
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
 /* ── Impression ── */
 @media print {
-  body { background: white !important; color: black !important; }
+  @page { size: A4; margin: 0; }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  body * { visibility: hidden; }
+
+  .a4-sheet,
+  .a4-sheet * { visibility: visible; }
+
+  .a4-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 14mm;
+    box-shadow: none;
+  }
+
   .no-print { display: none !important; }
+
+  /* Évite tout rognage de la fiche A4 par les conteneurs scrollables */
+  .a4-wrapper { overflow: visible !important; }
 }
