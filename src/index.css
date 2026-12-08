@@ -84,6 +84,40 @@
   }
 }
 
+/* ── Champs date natifs (iOS / Android) ──────────────────────────────────────
+   L'input `type="date"` a une largeur intrinsèque élevée sur mobile et
+   débordait de la carte. On le force à respecter la largeur de son parent. */
+input[type='date'].champ-date {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  display: block;
+}
+
+/* Texte aligné à gauche et icône native collée à droite (Safari iOS) */
+input[type='date'].champ-date::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+
+input[type='date'].champ-date::-webkit-calendar-picker-indicator {
+  margin-left: 0;
+  padding: 0;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+/* Empêche le zoom automatique d'iOS sur les champs de saisie (< 16px) */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* ── Animations ── */
 .animate-in {
   animation: slideUp 0.4s ease-out both;

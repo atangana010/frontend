@@ -236,7 +236,7 @@ export default function VerificationCandidat() {
 
           <form onSubmit={handleIdentite} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="text-sm font-semibold text-gray-700 ml-1">Nom</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -254,7 +254,7 @@ export default function VerificationCandidat() {
                   />
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="text-sm font-semibold text-gray-700 ml-1">Prénom</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -271,24 +271,27 @@ export default function VerificationCandidat() {
                   />
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="text-sm font-semibold text-gray-700 ml-1">Date de naissance</label>
-                <div className="relative">
+                <div className="relative min-w-0">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                     <IconeCalendar className="w-5 h-5" />
                   </div>
+                  {/* `min-w-0` + `appearance-none` (classe .champ-date) : l'input
+                      date natif a une largeur intrinsèque élevée sur mobile et
+                      débordait de la carte (Safari iOS / Chrome Android). */}
                   <input
                     type="date"
-                    className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-200 outline-none"
+                    className="champ-date w-full min-w-0 max-w-full appearance-none pl-11 pr-3 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 text-base focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-200 outline-none"
                     value={identite.dateNaissance}
                     onChange={handleChangeIdentite('dateNaissance')}
                     disabled={chargement}
                   />
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="text-sm font-semibold text-gray-700 ml-1">Nationalité</label>
-                <div className="relative">
+                <div className="relative min-w-0">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                   </div>
