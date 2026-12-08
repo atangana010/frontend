@@ -21,7 +21,7 @@ function IndicateurEtapes({ etapeActive }: { etapeActive: Etape }) {
   const indexActif = etapes.findIndex((e) => e.id === etapeActive);
 
   return (
-    <div className="flex items-center justify-center mb-10">
+    <div className="flex items-center justify-center mb-8 sm:mb-10 px-1">
       {etapes.map((etape, index) => {
         const estComplete = index < indexActif;
         const estActif = index === indexActif;
@@ -57,7 +57,7 @@ function IndicateurEtapes({ etapeActive }: { etapeActive: Etape }) {
 
             {index < etapes.length - 1 && (
               <div
-                className="w-12 sm:w-20 h-px mx-1 sm:mx-2 transition-all duration-500"
+                className="w-8 sm:w-16 md:w-20 h-px mx-1 sm:mx-2 transition-all duration-500"
                 style={{ backgroundColor: index < indexActif ? '#227838' : '#e5e7eb' }}
               />
             )}
@@ -72,7 +72,7 @@ function ContenuPrincipal() {
   const { etape } = usePaiement();
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-10 min-h-screen">
+    <main className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-10 min-h-screen">
       <IndicateurEtapes etapeActive={etape as Etape} />
       {etape === 'verification' && <VerificationCandidat />}
       {etape === 'paiement' && <PaiementForm />}

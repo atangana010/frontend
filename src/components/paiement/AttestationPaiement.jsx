@@ -159,17 +159,8 @@ const AttestationPaiement = forwardRef(function AttestationPaiement(
   const filiere = candidat.filiere || transaction?.filiere || "—";
   const nettoyer = (v) => (v && String(v).trim() ? v : "—");
 
-  // Code de quittance signé (HMAC côté serveur) : c'est la seule preuve
-  // d'authenticité du document. Toute modification du montant ou du dossier
-  // rend la vérification serveur négative.
-  const codeQuittance = transaction?.quittanceCode || null;
-  const apiUrl = String(process.env.REACT_APP_API_URL || "").replace(/\/$/, "");
-  const urlVerification =
-    codeQuittance && candidat?.numeroDossier
-      ? `${apiUrl}/paiements/quittance/${encodeURIComponent(
-          candidat.numeroDossier,
-        )}?code=${encodeURIComponent(codeQuittance)}`
-      : null;
+  // Code de quittance : conservé côté paiement (transaction.quittanceCode) pour
+  // la vérification serveur, mais volontairement NON affiché sur l'attestation.
 
   return (
     <div
@@ -332,30 +323,6 @@ const AttestationPaiement = forwardRef(function AttestationPaiement(
             <p className="text-[9px]">Motif : droits universitaires</p>
           </div>
         </div>
-
-        {/* Authentification : code de quittance signé + URL de vérification */}
-        {codeQuittance && (
-          <div
-            className="mt-4 border px-3 py-2"
-            style={{ borderColor: "rgba(17,17,17,0.45)" }}
-          >
-            <p className="text-[8px] font-bold uppercase tracking-wider">
-              Authentification de la quittance
-            </p>
-            <p className="font-mono text-[11px] font-bold tracking-wider mt-0.5">
-              {codeQuittance}
-            </p>
-            {urlVerification && (
-              <p className="text-[7px] text-gray-700 break-all mt-0.5">
-                Vérification : {urlVerification}
-              </p>
-            )}
-            <p className="text-[7px] text-gray-600 mt-0.5">
-              Document non modifiable une fois délivré : toute rature ou surcharge
-              l&apos;annule.
-            </p>
-          </div>
-        )}
 
         {/* Pied : mentions + date + cachet du gestionnaire */}
         <div className="mt-8 flex justify-between items-start gap-6">

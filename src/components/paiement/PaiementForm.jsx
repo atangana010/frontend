@@ -6,6 +6,18 @@ import Notification from '../commun/Notification';
 const PREFIXES_MTN = ['67', '68', '650', '651', '652', '653', '654'];
 const PREFIXES_ORANGE = ['69', '655', '656', '657', '658', '659', '640'];
 
+/**
+ * Formate un montant avec séparateur de milliers.
+ * `toLocaleString('fr-FR')` utilise une espace fine insécable (U+202F) absente
+ * de la police Outfit : le montant s'affiche « 100000 » au lieu de « 100 000 ».
+ * On la remplace par une espace insécable standard, toujours rendue.
+ */
+function formaterMontant(valeur) {
+  return Number(valeur || 0)
+    .toLocaleString('fr-FR')
+    .replace(/\u202f|\u00a0/g, '\u00a0');
+}
+
 function detecterOperateur(tel) {
   if (PREFIXES_MTN.some((prefixe) => tel.startsWith(prefixe))) return 'MTN';
   if (PREFIXES_ORANGE.some((prefixe) => tel.startsWith(prefixe))) return 'Orange';
@@ -107,25 +119,25 @@ export default function PaiementForm() {
     : '??';
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-xl mx-auto px-3 sm:px-4 py-5 sm:py-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       
       {/* ── BADGE CANDIDAT VÉRIFIÉ ── */}
       {candidat && (
-        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-4 mb-6 shadow-sm">
-          <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">
+        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 mb-5 sm:mb-6 shadow-sm">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-bold text-base sm:text-lg flex-shrink-0">
             {initiales}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-gray-900 text-base truncate">{candidat.nomComplet}</p>
-            <p className="text-xs text-gray-500 font-mono mt-0.5 flex items-center gap-2">
-              <span className="bg-white px-2 py-0.5 rounded border border-emerald-100 text-emerald-700 font-semibold">
+            <p className="font-bold text-gray-900 text-sm sm:text-base truncate">{candidat.nomComplet}</p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 font-mono">
+              <span className="whitespace-nowrap bg-white px-2 py-0.5 rounded border border-emerald-100 text-emerald-700 font-semibold">
                 {candidat.numeroDossier}
               </span>
-              <span className="truncate">{candidat.filiere}</span>
-            </p>
+              <span className="min-w-0 truncate">{candidat.filiere}</span>
+            </div>
           </div>
-          <div className="text-emerald-600">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="text-emerald-600 flex-shrink-0">
+            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
@@ -133,30 +145,30 @@ export default function PaiementForm() {
       )}
 
       {/* ── CARTE DE PAIEMENT PRINCIPALE ── */}
-      <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-6 md:p-8">
+      <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-4 sm:p-6 md:p-8">
         
         {/* En-tête */}
-        <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-100">
-          <div>
-            <h3 className="font-bold text-xl text-gray-900">Paiement Mobile</h3>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 sm:mb-6 pb-5 sm:pb-6 border-b border-gray-100">
+          <div className="min-w-0">
+            <h3 className="font-bold text-lg sm:text-xl text-gray-900">Paiement Mobile</h3>
             <p className="text-sm text-gray-500 mt-1">Règlement sécurisé des frais d'inscription</p>
           </div>
-          <div className="flex items-center gap-2">
-            <LogoOperateurCirculaire code="MTN" className="w-9 h-9" />
-            <LogoOperateurCirculaire code="ORANGE" className="w-9 h-9" />
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <LogoOperateurCirculaire code="MTN" className="w-8 h-8 sm:w-9 sm:h-9" />
+            <LogoOperateurCirculaire code="ORANGE" className="w-8 h-8 sm:w-9 sm:h-9" />
           </div>
         </div>
 
-        <form onSubmit={handleSoumettre} className="space-y-6">
+        <form onSubmit={handleSoumettre} className="space-y-5 sm:space-y-6">
           
           {/* Affichage du Montant */}
-          <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 sm:p-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500">Montant à régler</p>
               <p className="text-xs text-gray-400 mt-0.5">Montant fixe et non modifiable</p>
             </div>
-            <span className="text-3xl font-extrabold text-gray-900 tracking-tight">
-              {Number(montant).toLocaleString('fr-FR')} <span className="text-lg text-gray-500 font-medium">{devise}</span>
+            <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight tabular-nums">
+              {formaterMontant(montant)} <span className="text-base sm:text-lg text-gray-500 font-medium">{devise}</span>
             </span>
           </div>
 
@@ -168,14 +180,14 @@ export default function PaiementForm() {
             <div className="relative flex items-center bg-gray-50 border border-gray-200 rounded-xl focus-within:ring-4 focus-within:ring-emerald-500/10 focus-within:border-emerald-500 focus-within:bg-white transition-all duration-200">
               
               {/* Logo dynamique de l'opérateur */}
-              <div className={`absolute left-3 transition-all duration-300 ease-out ${operateurDetecte ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 pointer-events-none'}`}>
+              <div className={`absolute left-2 sm:left-3 transition-all duration-300 ease-out ${operateurDetecte ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 pointer-events-none'}`}>
                 {operateurDetecte && (
-                  <LogoOperateurCirculaire code={operateurDetecte} className="w-9 h-9 shadow-sm" />
+                  <LogoOperateurCirculaire code={operateurDetecte} className="w-7 h-7 sm:w-9 sm:h-9 shadow-sm" />
                 )}
               </div>
 
               {/* Indicatif */}
-              <span className={`flex-shrink-0 text-gray-400 font-mono text-sm border-r border-gray-200 py-4 transition-all duration-300 ${operateurDetecte ? 'pl-14 pr-3' : 'pl-4 pr-3'}`}>
+              <span className={`flex-shrink-0 text-gray-400 font-mono text-xs sm:text-sm border-r border-gray-200 py-3.5 sm:py-4 transition-all duration-300 ${operateurDetecte ? 'pl-10 pr-2 sm:pl-14 sm:pr-3' : 'pl-3 pr-2 sm:pl-4 sm:pr-3'}`}>
                 +237
               </span>
 
@@ -183,7 +195,8 @@ export default function PaiementForm() {
               <input
                 id="telephone"
                 type="tel"
-                className="flex-1 min-w-0 bg-transparent outline-none font-mono text-lg  tracking-widest py-4 pr-4 text-gray-900 placeholder-gray-400"
+                size={9}
+                className="flex-1 w-0 min-w-0 bg-transparent outline-none font-mono text-base sm:text-lg tracking-normal sm:tracking-widest py-3.5 sm:py-4 pr-2 sm:pr-4 text-gray-900 placeholder-gray-400"
                 placeholder="6XXXXXXXX"
                 value={telephone}
                 onChange={(e) => {
@@ -240,7 +253,7 @@ export default function PaiementForm() {
           )}
 
           {/* Étapes simplifiées */}
-          <div className="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4">
+          <div className="bg-emerald-50/50 border border-emerald-100 rounded-xl p-3.5 sm:p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">
               Comment ça fonctionne :
             </p>
@@ -264,7 +277,7 @@ export default function PaiementForm() {
           {/* Bouton d'action */}
           <button
             type="submit"
-            className="w-full bg-emerald-600 text-white font-bold text-lg py-4 px-6 rounded-xl shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 hover:shadow-emerald-600/30 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
+            className="w-full bg-emerald-600 text-white font-bold text-base sm:text-lg py-3.5 sm:py-4 px-4 sm:px-6 rounded-xl shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 hover:shadow-emerald-600/30 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
             disabled={chargement || telephone.length < 9}
           >
             {chargement ? (

@@ -58,7 +58,7 @@ export default function SuiviPaiement() {
 
   return (
     <div className="animate-in max-w-lg mx-auto">
-      <div className="carte p-8 text-center">
+      <div className="carte p-5 sm:p-8 text-center">
         <div className="relative inline-flex mb-6">
           {estEnAttente && (
             <div className="absolute inset-0 rounded-full animate-ping"
@@ -89,7 +89,7 @@ export default function SuiviPaiement() {
           </div>
         </div>
 
-        <h2 className="text-xl font-bold text-gray-800 mb-2">
+        <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-2">
           {estEnAttente ? 'En attente de validation' : estEchoue ? 'Paiement échoué' : 'Traitement…'}
         </h2>
         <p className="text-sm text-gray-500 mb-6">
@@ -112,39 +112,39 @@ export default function SuiviPaiement() {
 
         <div className="rounded-xl p-4 text-left mb-6 space-y-2.5 border"
           style={{ backgroundColor: '#f8faf8', borderColor: '#e5e7eb' }}>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Candidat</span>
-            <span className="text-gray-800 font-medium">{nomCandidat}</span>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="flex-shrink-0 text-gray-500">Candidat</span>
+            <span className="min-w-0 break-words text-right text-gray-800 font-medium">{nomCandidat}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Dossier</span>
-            <span className="text-gray-700 font-mono">{transaction.numeroDossier}</span>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="flex-shrink-0 text-gray-500">Dossier</span>
+            <span className="min-w-0 break-all text-right text-gray-700 font-mono">{transaction.numeroDossier}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Téléphone</span>
-            <span className="text-gray-700 font-mono">+237 {transaction.telephone}</span>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="flex-shrink-0 text-gray-500">Téléphone</span>
+            <span className="min-w-0 text-right text-gray-700 font-mono">+237 {transaction.telephone}</span>
           </div>
           {operateur && (
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Opérateur</span>
+            <div className="flex justify-between gap-3 text-sm">
+              <span className="flex-shrink-0 text-gray-500">Opérateur</span>
               <span className="font-semibold" style={{ color: STYLES_OP[operateur] || '#227838' }}>
                 {operateur}
               </span>
             </div>
           )}
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Montant</span>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="flex-shrink-0 text-gray-500">Montant</span>
             <span className="font-bold font-mono" style={{ color: '#227838' }}>{montant} FCFA</span>
           </div>
           {codeUSSD && (
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Code USSD</span>
+            <div className="flex justify-between gap-3 text-sm">
+              <span className="flex-shrink-0 text-gray-500">Code USSD</span>
               <span className="font-mono font-bold" style={{ color: '#eab308' }}>{codeUSSD}</span>
             </div>
           )}
-          <div className="flex justify-between text-sm pt-1 border-t border-gray-100">
-            <span className="text-gray-500">Référence</span>
-            <span className="font-mono text-xs text-gray-400 truncate max-w-[180px]">
+          <div className="flex justify-between gap-3 text-sm pt-1 border-t border-gray-100">
+            <span className="flex-shrink-0 text-gray-500">Référence</span>
+            <span className="min-w-0 max-w-[55%] truncate text-right font-mono text-xs text-gray-400">
               {transaction.referenceExterne || '—'}
             </span>
           </div>
