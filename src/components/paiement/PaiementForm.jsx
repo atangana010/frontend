@@ -174,29 +174,23 @@ export default function PaiementForm() {
 
           {/* Champ de saisie du téléphone */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2 ml-1">
+            <label htmlFor="telephone" className="block text-sm font-semibold text-gray-700 mb-2 ml-1">
               Numéro de paiement
             </label>
-            <div className="relative flex items-center bg-gray-50 border border-gray-200 rounded-xl focus-within:ring-4 focus-within:ring-emerald-500/10 focus-within:border-emerald-500 focus-within:bg-white transition-all duration-200">
-              
-              {/* Logo dynamique de l'opérateur */}
-              <div className={`absolute left-2 sm:left-3 transition-all duration-300 ease-out ${operateurDetecte ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 pointer-events-none'}`}>
-                {operateurDetecte && (
-                  <LogoOperateurCirculaire code={operateurDetecte} className="w-7 h-7 sm:w-9 sm:h-9 shadow-sm" />
-                )}
-              </div>
+            {/* Tout est dans le flux : indicatif | numéro | opérateur.
+                Aucun positionnement absolu → largeur toujours maîtrisée. */}
+            <div className="flex items-stretch overflow-hidden rounded-xl border border-gray-200 bg-gray-50 transition-all duration-200 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10">
 
               {/* Indicatif */}
-              <span className={`flex-shrink-0 text-gray-400 font-mono text-xs sm:text-sm border-r border-gray-200 py-3.5 sm:py-4 transition-all duration-300 ${operateurDetecte ? 'pl-10 pr-2 sm:pl-14 sm:pr-3' : 'pl-3 pr-2 sm:pl-4 sm:pr-3'}`}>
+              <span className="flex flex-shrink-0 items-center border-r border-gray-200 px-3 font-mono text-xs text-gray-400 sm:text-sm">
                 +237
               </span>
 
-              {/* Input */}
+              {/* Numéro */}
               <input
                 id="telephone"
                 type="tel"
-                size={9}
-                className="flex-1 w-0 min-w-0 bg-transparent outline-none font-mono text-base sm:text-lg tracking-normal sm:tracking-widest py-3.5 sm:py-4 pr-2 sm:pr-4 text-gray-900 placeholder-gray-400"
+                className="w-0 min-w-0 flex-1 bg-transparent px-3 py-3.5 font-mono text-base tracking-wider text-gray-900 outline-none placeholder-gray-400 sm:py-4 sm:text-lg sm:tracking-widest"
                 placeholder="6XXXXXXXX"
                 value={telephone}
                 onChange={(e) => {
@@ -209,12 +203,21 @@ export default function PaiementForm() {
                 disabled={chargement}
                 maxLength={9}
                 inputMode="numeric"
-                autoFocus
               />
+
+              {/* Opérateur détecté */}
+              <span className="flex flex-shrink-0 items-center pr-2 sm:pr-3">
+                {operateurDetecte && (
+                  <LogoOperateurCirculaire
+                    code={operateurDetecte}
+                    className="h-7 w-7 sm:h-8 sm:w-8"
+                  />
+                )}
+              </span>
             </div>
-            <p className="text-xs text-gray-500 mt-2 ml-1 flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              Entrez le numéro qui recevra la demande de paiement (9 chiffres)
+            <p className="mt-2 ml-1 flex items-start gap-1.5 text-xs text-gray-500">
+              <svg className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <span>Entrez le numéro qui recevra la demande de paiement (9 chiffres)</span>
             </p>
           </div>
 
