@@ -106,7 +106,7 @@ export default function FicheCandidatA4({ candidat, recu }) {
         </div>
         <div className="text-right">
           <p className="text-[10px] uppercase tracking-wider text-gray-500">Session</p>
-          <p className="text-[15px] font-bol">{session}</p>
+          <p className="text-[15px] font-bold">{session}</p>
         </div>
       </div>
 
@@ -193,7 +193,7 @@ export default function FicheCandidatA4({ candidat, recu }) {
         </div>
       </div>
 
-      <div className="mt-4 rounded  p-3 texte-centre">
+      <div className="mt-4 rounded p-3 text-center">
         <p className="text-[9px] text-gray-700">
           Cette fiche atteste de l'admission de l'étudiant pour la session {session}.
           Elle doit être présentée lors des formalités académiques.

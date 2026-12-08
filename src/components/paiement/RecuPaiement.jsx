@@ -3,31 +3,27 @@
 // télécharger en PDF.
 import React, { useRef } from 'react';
 import { usePaiement } from '../../contexts/PaiementContext';
+import ApercuA4 from '../commun/ApercuA4';
 import AttestationPaiement from './AttestationPaiement';
-import { telechargerElementEnPdf } from '../../services/pdfService';
 
 export default function RecuPaiement() {
   const { candidat, transaction, reinitialiser } = usePaiement();
-  const attestationRef = useRef(null);
+  const apercuRef = useRef(null);
 
   if (!transaction || !candidat) return null;
 
-  const handleTelecharger = () => {
-    telechargerElementEnPdf(
-      attestationRef.current,
+  const handleTelecharger = async () => {
+    if (!apercuRef.current) return;
+    await apercuRef.current.capturer(
       `attestation-${candidat.numeroDossier || 'paiement'}.pdf`
     );
   };
 
   return (
     <div className="animate-in max-w-full">
-      <div className="a4-wrapper overflow-x-auto pb-4">
-        <AttestationPaiement
-          ref={attestationRef}
-          candidat={candidat}
-          transaction={transaction}
-        />
-      </div>
+      <ApercuA4 ref={apercuRef} titre="Attestation de paiement" className="mb-4">
+        <AttestationPaiement candidat={candidat} transaction={transaction} />
+      </ApercuA4>
 
       <div className="no-print flex flex-col sm:flex-row gap-3 justify-center mt-5 max-w-3xl mx-auto">
         <button onClick={handleTelecharger} className="btn-primaire flex-1">

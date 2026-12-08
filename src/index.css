@@ -55,6 +55,31 @@
     box-shadow: 0 0 0 3px rgba(34, 120, 56, 0.12);
   }
 
+  /* ── Listes déroulantes (date de naissance : jour / mois / année) ──
+     `appearance: none` + chevron SVG : rendu identique sur iOS et Android,
+     largeur totalement maîtrisée (aucun widget natif qui déborde). */
+  .champ-select {
+    @apply w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50/50
+           px-2 py-3 text-gray-900 transition-all duration-200 outline-none;
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 1.5rem;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 7.5 10 12l4.5-4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.45rem center;
+    background-size: 0.7rem;
+    text-overflow: ellipsis;
+  }
+  .champ-select:focus {
+    background-color: #ffffff;
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+  }
+  .champ-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
   /* ── Étiquettes ── */
   .etiquette {
     @apply block text-sm font-medium text-gray-600 mb-2;
@@ -82,31 +107,6 @@
     color: #991b1b;
     border: 1px solid #fca5a5;
   }
-}
-
-/* ── Champs date natifs (iOS / Android) ──────────────────────────────────────
-   L'input `type="date"` a une largeur intrinsèque élevée sur mobile et
-   débordait de la carte. On le force à respecter la largeur de son parent. */
-input[type='date'].champ-date {
-  -webkit-appearance: none;
-  appearance: none;
-  min-width: 0;
-  max-width: 100%;
-  width: 100%;
-  display: block;
-}
-
-/* Texte aligné à gauche et icône native collée à droite (Safari iOS) */
-input[type='date'].champ-date::-webkit-date-and-time-value {
-  text-align: left;
-  margin: 0;
-}
-
-input[type='date'].champ-date::-webkit-calendar-picker-indicator {
-  margin-left: 0;
-  padding: 0;
-  opacity: 0.55;
-  cursor: pointer;
 }
 
 /* Empêche le zoom automatique d'iOS sur les champs de saisie (< 16px) */
@@ -142,6 +142,66 @@ input[type='date'].champ-date::-webkit-calendar-picker-indicator {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
 }
 
+/* ── Aperçu A4 adaptatif (écran) ──────────────────────────────────────────────
+   Le document reste au format A4 exact (210 mm) pour l'impression et le PDF.
+   À l'écran, il est réduit par `transform: scale()` pour tenir dans la largeur
+   disponible : plus de défilement horizontal, design intact sur mobile.
+   `ApercuA4` calcule l'échelle et la hauteur du cadre en JavaScript. */
+.a4-cadre {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.a4-echelle {
+  /* Hors flux : un document de 794 px en flux élargirait son parent (et le
+     viewport mobile), ce qui fausserait la mesure de la largeur disponible. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+/* Copie hors écran, toujours à l'échelle 1 : c'est elle qui est capturée par
+   html2canvas (un parent transformé produirait un PDF réduit et flou). */
+.a4-capture {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: 210mm;
+  pointer-events: none;
+}
+
+/* ── Document agrandi (plein écran, mobile) ─────────────────────────────────── */
+.a4-plein-ecran {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: rgba(17, 24, 39, 0.92);
+}
+
+.a4-plein-ecran-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.a4-plein-ecran-zone {
+  flex: 1 1 auto;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem;
+}
+
 /* ── Impression ── */
 @media print {
   @page { size: A4; margin: 0; }
@@ -169,6 +229,16 @@ input[type='date'].champ-date::-webkit-calendar-picker-indicator {
 
   .no-print { display: none !important; }
 
-  /* Évite tout rognage de la fiche A4 par les conteneurs scrollables */
-  .a4-wrapper { overflow: visible !important; }
+  /* Le cadre d'aperçu ne doit ni rogner ni réduire le document imprimé, et la
+     copie hors écran (PDF) ne doit pas s'imprimer en double. */
+  .a4-cadre {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .a4-echelle {
+    position: static !important;
+    transform: none !important;
+  }
+  .a4-capture,
+  .a4-plein-ecran { display: none !important; }
 }

@@ -1,9 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { useVerification } from '../../hooks/useVerification';
 import Notification from '../commun/Notification';
+import ApercuA4 from '../commun/ApercuA4';
+import SelecteurDate from '../commun/SelecteurDate';
 import FicheCandidatA4 from './FicheCandidatA4';
 import AttestationPaiement from '../paiement/AttestationPaiement';
-import { telechargerElementEnPdf } from '../../services/pdfService';
 
 const IDENTITE_INITIALE = {
   nom: '',
@@ -58,7 +59,7 @@ export default function VerificationCandidat() {
   const [paiement, setPaiement] = useState(null);
   const [erreurLocale, setErreurLocale] = useState(null);
   const [modalNonPaye, setModalNonPaye] = useState(false);
-  const attestationRef = useRef(null);
+  const apercuRef = useRef(null);
 
   const {
     chargement,
@@ -135,9 +136,9 @@ export default function VerificationCandidat() {
     if (resultat?.ok) setRecu(resultat.donnees.transaction);
   };
 
-  const handleTelechargerRecu = () => {
-    telechargerElementEnPdf(
-      attestationRef.current,
+  const handleTelechargerRecu = async () => {
+    if (!apercuRef.current) return;
+    await apercuRef.current.capturer(
       `attestation-${candidat?.numeroDossier || 'paiement'}.pdf`
     );
   };
@@ -157,12 +158,17 @@ export default function VerificationCandidat() {
         </button>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
-          <div className="a4-wrapper overflow-x-auto p-4 md:p-8 bg-gray-50/50">
-            {recu ? (
-              <AttestationPaiement ref={attestationRef} candidat={candidat} transaction={recu} />
-            ) : (
-              <FicheCandidatA4 candidat={candidat} />
-            )}
+          <div className="p-3 sm:p-4 md:p-8 bg-gray-50/50">
+            <ApercuA4
+              ref={apercuRef}
+              titre={recu ? 'Attestation de paiement' : "Fiche d'étudiant"}
+            >
+              {recu ? (
+                <AttestationPaiement candidat={candidat} transaction={recu} />
+              ) : (
+                <FicheCandidatA4 candidat={candidat} />
+              )}
+            </ApercuA4>
           </div>
         </div>
 
@@ -272,22 +278,24 @@ export default function VerificationCandidat() {
                 </div>
               </div>
               <div className="space-y-1.5 min-w-0">
-                <label className="text-sm font-semibold text-gray-700 ml-1">Date de naissance</label>
-                <div className="relative min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                    <IconeCalendar className="w-5 h-5" />
-                  </div>
-                  {/* `min-w-0` + `appearance-none` (classe .champ-date) : l'input
-                      date natif a une largeur intrinsèque élevée sur mobile et
-                      débordait de la carte (Safari iOS / Chrome Android). */}
-                  <input
-                    type="date"
-                    className="champ-date w-full min-w-0 max-w-full appearance-none pl-11 pr-3 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 text-base focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-200 outline-none"
-                    value={identite.dateNaissance}
-                    onChange={handleChangeIdentite('dateNaissance')}
-                    disabled={chargement}
-                  />
-                </div>
+                <label
+                  htmlFor="date-naissance-jour"
+                  className="flex items-center gap-1.5 text-sm font-semibold text-gray-700 ml-1"
+                >
+                  <IconeCalendar className="w-4 h-4 text-gray-400" />
+                  Date de naissance
+                </label>
+                {/* Trois listes (jour / mois / année) au lieu de l'input natif
+                    `type="date"` : largeur maîtrisée, aucun débordement de la
+                    carte sur iOS / Android, rendu identique partout. */}
+                <SelecteurDate
+                  value={identite.dateNaissance}
+                  onChange={(dateNaissance) => {
+                    setIdentite((precedent) => ({ ...precedent, dateNaissance }));
+                    setErreurLocale(null);
+                  }}
+                  disabled={chargement}
+                />
               </div>
               <div className="space-y-1.5 min-w-0">
                 <label className="text-sm font-semibold text-gray-700 ml-1">Nationalité</label>
