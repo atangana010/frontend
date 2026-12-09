@@ -34,6 +34,27 @@ export async function rechercherParIdentite({ nom, prenom, dateNaissance, nation
 }
 
 /**
+ * Photo d'identité du candidat (servie par le backend depuis Cloudinary).
+ *
+ * La photo est une donnée personnelle : le backend exige le jeton d'identité
+ * vérifiée délivré par `rechercherParIdentite`. On récupère les octets avec ce
+ * jeton puis on les expose via une URL `blob:` locale — utilisable dans une
+ * balise <img> et capturable par html2canvas (même origine).
+ *
+ * @returns {Promise<string>} URL `blob:` à révoquer avec URL.revokeObjectURL
+ */
+export async function recupererPhotoCandidat(numeroDossier, verificationToken) {
+  const { data } = await api.get(
+    `/candidats/${encodeURIComponent(numeroDossier)}/photo`,
+    {
+      responseType: 'blob',
+      headers: { 'x-verification-token': verificationToken },
+    }
+  );
+  return URL.createObjectURL(data);
+}
+
+/**
  * Recherche d'un reçu de paiement (parcours « Rechercher un reçu »).
  * @returns {{ candidat: Object, transaction: Object }}
  */

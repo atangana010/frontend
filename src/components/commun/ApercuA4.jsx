@@ -23,6 +23,26 @@ import { telechargerElementEnPdf } from '../../services/pdfService';
 // 210 mm à 96 ppp — même valeur que `.a4-sheet` dans index.css.
 const LARGEUR_A4 = 793.7;
 
+/**
+ * html2canvas capture le DOM tel qu'il est : une photo d'identité encore en
+ * cours de chargement donnerait une fiche / attestation sans photo. On attend
+ * donc que toutes les images du document soient chargées (ou en échec).
+ */
+function attendreImages(element) {
+  if (!element) return Promise.resolve();
+  const images = [...element.querySelectorAll('img')];
+  return Promise.all(
+    images.map((image) =>
+      image.complete
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', resolve, { once: true });
+          })
+    )
+  );
+}
+
 const ApercuA4 = forwardRef(function ApercuA4(
   { children, titre = 'Document', className = '' },
   ref
@@ -83,6 +103,8 @@ const ApercuA4 = forwardRef(function ApercuA4(
     () => ({
       /** Télécharge le document en PDF A4 (capture à l'échelle 1). */
       async capturer(nomFichier) {
+        // La photo d'identité (Cloudinary) doit être chargée avant la capture.
+        await attendreImages(documentRef.current);
         await telechargerElementEnPdf(documentRef.current, nomFichier);
       },
       agrandir() {

@@ -1,10 +1,11 @@
 // hooks/useVerification.js
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { usePaiement } from '../contexts/PaiementContext';
 import {
   rechercherCandidat,
   rechercherParIdentite as rechercherParIdentiteService,
   rechercherRecu as rechercherRecuService,
+  recupererPhotoCandidat,
 } from '../services/candidatService';
 
 export function useVerification() {
@@ -21,6 +22,55 @@ export function useVerification() {
     reinitialiser,
     changerEtape,
   } = usePaiement();
+
+  // ── Photo d'identité (Cloudinary, servie par le backend) ────────────────────
+  // L'image est exposée via une URL `blob:` : on la révoque dès qu'elle n'est
+  // plus affichée pour ne pas conserver la photo en mémoire.
+  const photoUrlRef = useRef(null);
+  // Incrémenté à chaque recherche : une photo arrivée en retard (recherche
+  // précédente) est ignorée au lieu d'écraser la fiche affichée.
+  const generationRef = useRef(0);
+
+  const libererPhoto = useCallback(() => {
+    if (photoUrlRef.current) {
+      URL.revokeObjectURL(photoUrlRef.current);
+      photoUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => libererPhoto, [libererPhoto]);
+
+  const chargerPhoto = useCallback(
+    (candidatTrouve, verificationToken, generation) => {
+      libererPhoto();
+
+      if (
+        !candidatTrouve?.photoDisponible ||
+        !candidatTrouve?.numeroDossier ||
+        !verificationToken
+      ) {
+        return;
+      }
+
+      // Chargement en arrière-plan : la fiche s'affiche tout de suite avec les
+      // initiales, puis la photo remplace le placeholder dès réception.
+      recupererPhotoCandidat(candidatTrouve.numeroDossier, verificationToken)
+        .then((url) => {
+          if (generation !== generationRef.current) {
+            // Une autre recherche a démarré entre-temps : on jette l'image.
+            URL.revokeObjectURL(url);
+            return;
+          }
+          photoUrlRef.current = url;
+          definirCandidat({ ...candidatTrouve, photo: url }, null, false);
+        })
+        .catch(() => {
+          // Photo indisponible (délai, Cloudinary, jeton expiré) : la fiche
+          // garde les initiales du candidat.
+        });
+    },
+    [definirCandidat, libererPhoto]
+  );
 
   const rechercherParNumero = useCallback(
     async (numeroDossier) => {
@@ -58,9 +108,18 @@ export function useVerification() {
       try {
         const donnees = await rechercherParIdentiteService(identite);
         // Jeton court délivré après vérification d'identité : il est exigé par
-        // POST /paiements/initier (anti-usurpation de dossier).
-        definirVerificationToken(donnees.verificationToken || null);
+        // POST /paiements/initier (anti-usurpation de dossier) et par la
+        // récupération de la photo d'identité.
+        const verificationToken = donnees.verificationToken || null;
+        definirVerificationToken(verificationToken);
+
+        // Photo d'identité (Cloudinary) : chargée après vérification de
+        // l'identité, sans bloquer l'affichage de la fiche.
         definirCandidat(donnees.candidat, null, false);
+
+        const generation = (generationRef.current += 1);
+        chargerPhoto(donnees.candidat, verificationToken, generation);
+
         return donnees;
       } catch (err) {
         definirErreur(err.message || 'Erreur lors de la recherche par identité');
@@ -76,6 +135,7 @@ export function useVerification() {
       definirCandidat,
       definirVerificationToken,
       effacerErreur,
+      chargerPhoto,
     ]
   );
 
@@ -85,6 +145,9 @@ export function useVerification() {
       debutChargement();
 
       try {
+        // Le reçu public n'expose pas la photo : on libère celle du parcours
+        // précédent si besoin.
+        libererPhoto();
         const donnees = await rechercherRecuService(numeroDossier);
         definirCandidat(donnees.candidat, null, false);
         return { ok: true, donnees };
@@ -96,7 +159,7 @@ export function useVerification() {
         finChargement();
       }
     },
-    [debutChargement, finChargement, definirErreur, definirCandidat, effacerErreur]
+    [debutChargement, finChargement, definirErreur, definirCandidat, effacerErreur, libererPhoto]
   );
 
   const passerAuPaiement = useCallback(() => {
@@ -104,8 +167,9 @@ export function useVerification() {
   }, [changerEtape]);
 
   const reinitialiserRecherche = useCallback(() => {
+    libererPhoto();
     reinitialiser();
-  }, [reinitialiser]);
+  }, [libererPhoto, reinitialiser]);
 
   return {
     chargement,
